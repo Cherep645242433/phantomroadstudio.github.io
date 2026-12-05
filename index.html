@@ -505,8 +505,128 @@
                         <span class="cfg-title">⚡ Твердотельный накопитель (SSD)</span>
                         <span class="cfg-count"></span>
                     </div>
-                    <select id="storage" class="calc-select">
+                                        <select id="storage" class="calc-select">
+                        <option value="0">— Не выбрано (0 BYN) —</option>
+                        <option value="45">TeamGroup GX2 120 ГБ SATA III (2.5", 500 МБ/с) — 45 BYN</option>
+                        <option value="75">Kingston A400 240 ГБ SATA III (2.5", 500 МБ/с) — 75 BYN</option>
+                        <option value="95">ADATA Legend 710 256 ГБ NVMe M.2 (PCIe 3.0) — 95 BYN</option>
+                        <option value="135">Kingston NV2 500 ГБ NVMe M.2 (PCIe 4.0, 3500 МБ/с) — 135 BYN</option>
+                        <option value="155">WD Blue SN580 500 ГБ NVMe M.2 (PCIe 4.0, 4000 МБ/с) — 155 BYN</option>
+                        <option value="215">Kingston NV3 1 ТБ NVMe M.2 (PCIe 4.0, 6000 МБ/с) — 215 BYN</option>
+                        <option value="245">ADATA XPG GAMMIX S11 Pro 1 ТБ NVMe M.2 (с радиатором) — 245 BYN</option>
+                        <option value="310">Samsung 980 PRO 1 ТБ NVMe M.2 (PCIe 4.0, 7000 МБ/с) — 310 BYN</option>
+                        <option value="430">Kingston KC3000 2 ТБ NVMe M.2 (PCIe 4.0, 7000 МБ/с) — 430 BYN</option>
+                    </select>
+                </div>
 
+                <!-- 7. Жёсткий диск (HDD) -->
+                <div class="cfg-row">
+                    <div class="cfg-head">
+                        <span class="cfg-title">💾 Жёсткий диск (HDD для архива и игр)</span>
+                        <span class="cfg-count"></span>
+                    </div>
+                    <select id="hdd" class="calc-select">
+                        <option value="0">— Не требуется (0 BYN) —</option>
+                        <option value="135">WD Blue 1 ТБ (7200 об/мин, SATA III) — 135 BYN</option>
+                        <option value="155">Seagate BarraCuda 1.5 ТБ / 2 ТБ (7200 об/мин) — 155 BYN</option>
+                        <option value="210">Toshiba P300 2 ТБ (7200 об/мин, 64 МБ кэш) — 210 BYN</option>
+                        <option value="340">WD Black 4 ТБ (7200 об/мин, игровой) — 340 BYN</option>
+                    </select>
+                </div>
+
+                <!-- 8. Блок питания -->
+                <div class="cfg-row">
+                    <div class="cfg-head">
+                        <span class="cfg-title">🔋 Блок питания (БП)</span>
+                        <span class="cfg-count"></span>
+                    </div>
+                    <select id="psu" class="calc-select">
+                        <option value="0">— Не выбрано (0 BYN) —</option>
+                        <option value="110">AeroCool VX Plus 500W (базовый) — 110 BYN</option>
+                        <option value="155">DeepCool PF550 (550 Вт, 80 PLUS) — 155 BYN</option>
+                        <option value="195">DeepCool PK650D (650 Вт, 80 PLUS Bronze) — 195 BYN</option>
+                        <option value="265">be quiet! System Power 10 750W (80 PLUS Bronze) — 265 BYN</option>
+                        <option value="360">DeepCool DQ750-M-V2L (750 Вт, 80 PLUS Gold, модульный) — 360 BYN</option>
+                    </select>
+                </div>
+
+                <!-- 9. Корпус -->
+                <div class="cfg-row">
+                    <div class="cfg-head">
+                        <span class="cfg-title">🖥️ Корпус ПК</span>
+                        <span class="cfg-count"></span>
+                    </div>
+                    <select id="pcCase" class="calc-select">
+                        <option value="0">— Не выбрано (0 BYN) —</option>
+                        <option value="95">1stPlayer FireBase X2 (чёрный, закалённое стекло) — 95 BYN</option>
+                        <option value="135">DeepCool MATREXX 40 3FS (3 вентилятора, сетка) — 135 BYN</option>
+                        <option value="175">Cougar Duoface RGB (чёрный/белый, отличная продуваемость) — 175 BYN</option>
+                        <option value="230">DeepCool CK560 (4 ARGB вентилятора, USB Type-C) — 230 BYN</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Итоговая панель расчёта -->
+            <div style="margin-top: 22px; padding: 18px; border-radius: 10px; background: rgba(212, 175, 55, 0.1); border: 1px solid #D4AF37; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <div style="font-size: 0.9rem; color: #ccc;">Итоговая стоимость сборки:</div>
+                    <div id="pcTotalPrice" style="font-size: 1.7rem; font-weight: bold; color: #D4AF37;">0 BYN</div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" onclick="resetPcConfig()" class="btn-download" style="background: #222; color: #fff; border: 1px solid #555; cursor: pointer;">Сбросить</button>
+                    <button type="button" onclick="copyPcConfig()" class="btn-download" style="background: #D4AF37; color: #000; border: none; cursor: pointer; font-weight: bold;">📋 Скопировать сборку</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    (function() {
+        const selects = document.querySelectorAll('#pcConfiguratorGrid .calc-select');
+        const totalEl = document.getElementById('pcTotalPrice');
+        const badgeEl = document.getElementById('catalogTotalBadge');
+        let totalItems = 0;
+
+        selects.forEach(sel => {
+            const count = sel.options.length - 1;
+            totalItems += count;
+            const row = sel.closest('.cfg-row');
+            const countSpan = row ? row.querySelector('.cfg-count') : null;
+            if (countSpan) countSpan.textContent = count + ' поз.';
+            sel.addEventListener('change', updatePcTotal);
+        });
+
+        if (badgeEl) badgeEl.textContent = 'В каталоге: ' + totalItems + ' комплектующих';
+
+        function updatePcTotal() {
+            let sum = 0;
+            selects.forEach(sel => { sum += Number(sel.value) || 0; });
+            if (totalEl) totalEl.textContent = sum + ' BYN';
+        }
+
+        window.resetPcConfig = function() {
+            selects.forEach(sel => { sel.selectedIndex = 0; });
+            updatePcTotal();
+        };
+
+        window.copyPcConfig = function() {
+            const lines = ['Сборка ПК от Phantom Road Studio:'];
+            let sum = 0;
+            selects.forEach(sel => {
+                if (sel.selectedIndex > 0) {
+                    const title = sel.closest('.cfg-row').querySelector('.cfg-title').textContent.trim();
+                    lines.push('- ' + title + ': ' + sel.options[sel.selectedIndex].text);
+                    sum += Number(sel.value) || 0;
+                }
+            });
+            lines.push('Итого: ' + sum + ' BYN');
+            navigator.clipboard.writeText(lines.join('\n')).then(() => {
+                alert('Список комплектующих скопирован в буфер обмена! Итого: ' + sum + ' BYN');
+            });
+        };
+    })();
+    </script>
 
     <section id="books">
         <h2>Книги</h2>
