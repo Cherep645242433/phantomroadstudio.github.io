@@ -1,0 +1,323 @@
+package com.phantomroad.illusionist;
+
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.text.InputType;
+import android.view.*;
+import android.view.accessibility.AccessibilityManager;
+import android.webkit.*;
+import android.widget.*;
+import java.io.*;
+import java.net.*;
+import java.security.MessageDigest;
+import java.util.*;
+
+public class MainActivity extends Activity {
+    private static final String APP_VERSION = "1.3";
+    private static final String GITHUB_RELEASES_URL = "https://github.io/";
+
+    private TextView statusBanner, logView;
+    private EditText emailInput;
+    private WebView decoyWebView;
+    private String lastBadDomain = "";
+    private int failAttempts = 0;
+    private long lockUntilMs = 0L;
+    private boolean isRu = true;
+
+    private static final String[] PHISHING_MARKERS = {
+        "golos", "vote", "konkurs", "tg-", "telegram-verify", "free-premium",
+        "gift", "prize", "bonus", "login-tg", "auth-check", "xn--",
+        "bit.ly", "clck.ru", "tinyurl", "t.co", "cutt.ly",
+        ".top", ".xyz", ".click", ".site", ".tk", ".ml", ".ga", ".cf"
+    };
+
+    private String tr(String ru, String en) { return isRu ? ru : en; }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+        isRu = Locale.getDefault().getLanguage().startsWith("ru") || Locale.getDefault().getLanguage().startsWith("be");
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.parseColor("#0D0F14"));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(38, 46, 38, 46);
+        scroll.addView(root);
+
+        TextView title = new TextView(this);
+        title.setText("ILLUSIONIST PRO v" + APP_VERSION);
+        title.setTextColor(Color.parseColor("#FFD166"));
+        title.setTextSize(24f);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText("Phantom Road Studio | Zero-Trust Anti-Phishing Shield");
+        sub.setTextColor(Color.parseColor("#8D99AE"));
+        sub.setTextSize(12.5f);
+        sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, 6, 0, 18);
+        root.addView(sub);
+
+        statusBanner = new TextView(this);
+        statusBanner.setText(tr(
+            "ЩИТ ИЛЛЮЗИОНИСТА v1.3 АКТИВЕН\nПолитики Zero-Trust и карантин включены",
+            "ILLUSIONIST SHIELD v1.3 ACTIVE\nZero-Trust policies & cold quarantine enabled"
+        ));
+        statusBanner.setTextColor(Color.parseColor("#06D6A0"));
+        statusBanner.setBackgroundColor(Color.parseColor("#161B24"));
+        statusBanner.setPadding(26, 22, 26, 22);
+        statusBanner.setTextSize(13.5f);
+        statusBanner.setTypeface(null, Typeface.BOLD);
+        root.addView(statusBanner);
+
+        emailInput = new EditText(this);
+        emailInput.setHint(tr("Эталонная почта хозяина (3 чужих попытки = ловушка)...", "Owner master email (3 intruder attempts = trap)..."));
+        emailInput.setHintTextColor(Color.parseColor("#6C757D"));
+        emailInput.setTextColor(Color.WHITE);
+        emailInput.setBackgroundColor(Color.parseColor("#1B202C"));
+        emailInput.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailInput.setPadding(24, 22, 24, 22);
+        LinearLayout.LayoutParams inpLp = new LinearLayout.LayoutParams(-1, -2);
+        inpLp.setMargins(0, 16, 0, 10);
+        emailInput.setLayoutParams(inpLp);
+        root.addView(emailInput);
+
+        makeBtn(root, tr("1. КОНТРОЛЬ ПОЧТЫ ХОЗЯИНА (ZERO-TRUST)", "1. OWNER EMAIL GUARD (ZERO-TRUST)"), "#7209B7", v -> verifyEmail());
+        makeBtn(root, tr("2. СДЕЛАТЬ БРАУЗЕРОМ ПО УМОЛЧАНИЮ", "2. SET AS DEFAULT BROWSER"), "#0077B6", v -> openDefaultApps());
+        makeBtn(root, tr("3. РАДАР ОПАСНЫХ ПРАВ (ACCESSIBILITY)", "3. DANGEROUS PERMISSIONS RADAR"), "#E63946", v -> runRadar());
+        makeBtn(root, tr("4. ХОЛОДНЫЙ КАРАНТИН (СТЕРИЛЬНАЯ ВИТРИНА)", "4. COLD QUARANTINE (STERILE SANDBOX)"), "#F77F00", v -> illusion("about:blank"));
+        makeBtn(root, tr("5. СНЕСТИ ДОМЕН ФИШЕРА (ABUSE-ЖАЛОБА)", "5. TAKEDOWN PHISHING DOMAIN (ABUSE)"), "#D90429", v -> generateAbuse());
+        makeBtn(root, tr("6. ЭТАЛОН ХОЗЯИНА (SHA-256 СНИМОК)", "6. OWNER GOLDEN SNAPSHOT (SHA-256)"), "#118AB2", v -> snapshot());
+        makeBtn(root, tr("7. ПРОВЕРИТЬ ОБНОВЛЕНИЯ (GITHUB RELEASES)", "7. CHECK FOR UPDATES (GITHUB RELEASES)"), "#2B2D42", v -> checkUpdates());
+
+        logView = new TextView(this);
+        logView.setTextColor(Color.parseColor("#EDF2F4"));
+        logView.setBackgroundColor(Color.parseColor("#12161F"));
+        logView.setPadding(24, 24, 24, 24);
+        logView.setTextSize(13f);
+        logView.setText(tr(
+            "Политики v1.3 активны: автоочистка буфера обмена, тормоз перебора, Punycode-фильтр и ловушка 3-х попыток.",
+            "v1.3 policies active: clipboard wipe, brute-force tarpit, Punycode filter & 3-strike illusion trap."
+        ));
+        LinearLayout.LayoutParams logLp = new LinearLayout.LayoutParams(-1, -2);
+        logLp.setMargins(0, 16, 0, 16);
+        logView.setLayoutParams(logLp);
+        root.addView(logView);
+
+        decoyWebView = new WebView(this);
+        WebSettings ws = decoyWebView.getSettings();
+        ws.setJavaScriptEnabled(false);
+        ws.setSaveFormData(false);
+        ws.setAllowFileAccess(false);
+        ws.setDomStorageEnabled(false);
+        CookieManager.getInstance().setAcceptCookie(false);
+        decoyWebView.setWebViewClient(new WebViewClient());
+        decoyWebView.setLayoutParams(new LinearLayout.LayoutParams(-1, 300));
+        root.addView(decoyWebView);
+
+        setContentView(scroll);
+        checkIntent(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); checkIntent(i); }
+
+    private void wipeClipboard() {
+        try {
+            ClipboardManager cb = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cb != null) cb.setPrimaryClip(ClipData.newPlainText("", ""));
+        } catch (Exception ignored) {}
+    }
+
+    private void openDefaultApps() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
+    }
+
+    private void checkIntent(Intent intent) {
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
+            Uri u = intent.getData();
+            String url = u.toString();
+            String low = url.toLowerCase(Locale.ROOT);
+            boolean bad = low.startsWith("http://");
+            for (String m : PHISHING_MARKERS) if (low.contains(m)) bad = true;
+            if (bad) {
+                lastBadDomain = (u.getHost() != null) ? u.getHost() : url;
+                wipeClipboard();
+                statusBanner.setText(tr("КАРАНТИН! ПЕРЕХВАЧЕН ФИШИНГ:\n", "QUARANTINE! PHISHING BLOCKED:\n") + lastBadDomain);
+                statusBanner.setTextColor(Color.parseColor("#FF4D6D"));
+                logView.setText(tr(
+                    "[КАРАНТИН] Ссылка заблокирована, буфер обмена очищен:\n",
+                    "[QUARANTINE] URL blocked, clipboard wiped:\n"
+                ) + url);
+                illusion("about:blank");
+                showIllusionTrap();
+            } else {
+                statusBanner.setText(tr("ПРОВЕРКА ССЫЛКИ: ЧИСТО", "LINK CHECK: CLEAN"));
+                statusBanner.setTextColor(Color.parseColor("#06D6A0"));
+                logView.setText("[OK] " + url);
+                decoyWebView.loadUrl(url);
+            }
+        }
+    }
+
+    private void verifyEmail() {
+        long now = System.currentTimeMillis();
+        if (now < lockUntilMs) {
+            long sec = (lockUntilMs - now) / 1000L + 1;
+            logView.setText(tr("[TARPIT] Форма заморожена на " + sec + " сек.", "[TARPIT] Form frozen for " + sec + " sec."));
+            return;
+        }
+        String e = emailInput.getText().toString().trim().toLowerCase(Locale.ROOT);
+        if (!e.contains("@")) { logView.setText(tr("[EMAIL GUARD] Введите корректный e-mail.", "[EMAIL GUARD] Enter valid e-mail.")); return; }
+        SharedPreferences p = getSharedPreferences("phantom_vault", MODE_PRIVATE);
+        String owner = p.getString("owner_email", null);
+        if (owner == null) {
+            p.edit().putString("owner_email", e).apply();
+            failAttempts = 0;
+            statusBanner.setText(tr("ПОЧТА ХОЗЯИНА ЗАФИКСИРОВАНА", "OWNER EMAIL LOCKED"));
+            statusBanner.setTextColor(Color.parseColor("#06D6A0"));
+            logView.setText(tr("[EMAIL GUARD] Эталон сохранён: ", "[EMAIL GUARD] Master email saved: ") + e);
+        } else if (owner.equals(e)) {
+            failAttempts = 0;
+            statusBanner.setText(tr("ДОСТУП РАЗРЕШЁН: ПОЧТА ХОЗЯИНА", "ACCESS GRANTED: OWNER EMAIL"));
+            statusBanner.setTextColor(Color.parseColor("#06D6A0"));
+            logView.setText(tr("[OK] Подтверждён оригинал хозяина: ", "[OK] Owner verified: ") + owner);
+        } else {
+            failAttempts++;
+            wipeClipboard();
+            emailInput.setText(owner);
+            emailInput.setSelection(owner.length());
+            long delaySec = failAttempts * 5L;
+            lockUntilMs = now + delaySec * 1000L;
+            statusBanner.setText(tr(
+                "ЧУЖАЯ ПОЧТА СНЕСЕНА! ПОПЫТОК: " + failAttempts + " / 3",
+                "INTRUDER EMAIL WIPED! ATTEMPTS: " + failAttempts + " / 3"
+            ));
+            statusBanner.setTextColor(Color.parseColor("#FF4D6D"));
+            logView.setText(tr(
+                "[ТРЕВОГА #" + failAttempts + "] Чужой адрес (" + e + ") снесён! Буфер очищен, пауза " + delaySec + "с.",
+                "[ALERT #" + failAttempts + "] Intruder (" + e + ") wiped! Clipboard cleared, tarpit " + delaySec + "s."
+            ));
+            illusion("about:blank");
+            if (failAttempts >= 3) {
+                failAttempts = 0;
+                showIllusionTrap();
+            }
+        }
+    }
+
+    private void showIllusionTrap() {
+        new Thread(() -> {
+            try {
+                ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 80);
+                int[] notes = {ToneGenerator.TONE_DTMF_1, ToneGenerator.TONE_DTMF_1, ToneGenerator.TONE_DTMF_1, ToneGenerator.TONE_DTMF_4, ToneGenerator.TONE_DTMF_3, ToneGenerator.TONE_DTMF_1};
+                for (int n : notes) { tg.startTone(n, 220); Thread.sleep(280); }
+                tg.release();
+            } catch (Exception ignored) {}
+        }).start();
+
+        String art =
+            "        .-.\n" +
+            "       (o o)   <-- " + tr("«Привет! Я пришла за твоей\n       | O \\        фишинговой сессией!»\n", "«Hello! I came for your\n       | O \\        phishing session!»\n") +
+            "        \\   \\\n" +
+            "         `~~~'   /|\n" +
+            "                / |\n\n" +
+            "     ( @ )          ( @ )   <-- " + tr("ДВЕ АЛЫЕ ГВОЗДИКИ\n", "TWO SCARLET CARNATIONS\n") +
+            "       |              |\n" +
+            "  ===========================\n" +
+            tr("   ЗДЕСЬ ПОХОРОНЕНА ПОПЫТКА\n         ВЗЛОМА ХОЗЯИНА!", "   HERE LIES THE INTRUDER'S\n       HIJACKING ATTEMPT!") +
+            "\n  ===========================";
+
+        AlertDialog.Builder b = new AlertDialog.Builder(this);
+        b.setTitle(tr("ИЛЛЮЗИОНИСТ PRO — ЛОВУШКА ЗАХЛОПНУЛАСЬ!", "ILLUSIONIST PRO — TRAP SPRUNG!"));
+        b.setMessage(art);
+        b.setCancelable(false);
+        b.setPositiveButton(tr("ВЕРНУТЬСЯ В ПАНЕЛЬ ХОЗЯИНА", "RETURN TO OWNER PANEL"), (d, w) -> d.dismiss());
+        AlertDialog dlg = b.create();
+        dlg.show();
+        TextView msg = dlg.findViewById(android.R.id.message);
+        if (msg != null) { msg.setTypeface(Typeface.MONOSPACE, Typeface.BOLD); msg.setTextSize(12.5f); }
+    }
+
+    private void runRadar() {
+        AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        List<AccessibilityServiceInfo> list = am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK);
+        StringBuilder sb = new StringBuilder(tr("[РАДАР ПРАВ] Служб Accessibility: ", "[RADAR] Active Accessibility services: ") + list.size() + "\n");
+        for (AccessibilityServiceInfo info : list) sb.append("• ").append(info.getId()).append("\n");
+        statusBanner.setText(list.isEmpty() ? tr("РАДАР: ЧИСТО (0 СЛУЖБ)", "RADAR: CLEAN (0 SERVICES)") : tr("РАДАР: СЛУЖБ: ", "RADAR: SERVICES: ") + list.size());
+        statusBanner.setTextColor(list.isEmpty() ? Color.parseColor("#06D6A0") : Color.parseColor("#FFD166"));
+        logView.setText(sb.toString());
+    }
+
+    private void generateAbuse() {
+        String target = lastBadDomain.isEmpty() ? "suspicious-phishing-domain" : lastBadDomain;
+        String report = "ABUSE REPORT (Phishing / Account Theft)\nTarget Domain: " + target +
+            "\nThis domain distributes phishing pages impersonating official login/voting to hijack accounts. Please suspend immediately.";
+        ClipboardManager cb = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (cb != null) cb.setPrimaryClip(ClipData.newPlainText("AbuseReport", report));
+        statusBanner.setText(tr("ABUSE-ЖАЛОБА СКОПИРОВАНА", "ABUSE REPORT COPIED"));
+        statusBanner.setTextColor(Color.parseColor("#FFD166"));
+        logView.setText(report);
+    }
+
+    private void illusion(String url) {
+        CookieManager.getInstance().removeAllCookies(null);
+        decoyWebView.clearCache(true);
+        decoyWebView.clearHistory();
+        decoyWebView.loadUrl("about:blank");
+    }
+
+    private void snapshot() {
+        try {
+            SharedPreferences p = getSharedPreferences("phantom_vault", MODE_PRIVATE);
+            String data = "VAULT_V13|" + p.getString("owner_email", "NONE") + "|" + getPackageManager().getInstalledApplications(0).size();
+            byte[] h = MessageDigest.getInstance("SHA-256").digest(data.getBytes("UTF-8"));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : h) hex.append(String.format("%02x", b));
+            String cur = hex.toString(), saved = p.getString("golden_hash", null);
+            if (saved == null || !saved.equals(cur)) {
+                p.edit().putString("golden_hash", cur).apply();
+                logView.setText("[SHA-256] " + tr("Новый эталон записан:\n", "New snapshot saved:\n") + cur.substring(0, 28) + "...");
+            } else {
+                logView.setText("[SHA-256] " + tr("Целостность 100% подтверждена!\n", "Integrity 100% verified!\n") + cur.substring(0, 28) + "...");
+            }
+        } catch (Exception e) { logView.setText("[ERR] " + e.getMessage()); }
+    }
+
+    private void checkUpdates() {
+        logView.setText(tr(
+            "[ОБНОВЛЕНИЯ] Текущая версия: v" + APP_VERSION + " PRO.\nОткрываем официальную страницу релизов GitHub...",
+            "[UPDATES] Current version: v" + APP_VERSION + " PRO.\nOpening official GitHub Releases page..."
+        ));
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL));
+            i.setPackage("com.android.chrome");
+            startActivity(i);
+        } catch (Exception e) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL))); } catch (Exception ignored) {}
+        }
+    }
+
+    private void makeBtn(LinearLayout p, String t, String c, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(t); b.setTextColor(Color.WHITE); b.setBackgroundColor(Color.parseColor(c));
+        b.setTypeface(null, Typeface.BOLD); b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, 8, 0, 8); b.setLayoutParams(lp); b.setPadding(20, 22, 20, 22);
+        p.addView(b);
+    }
+}

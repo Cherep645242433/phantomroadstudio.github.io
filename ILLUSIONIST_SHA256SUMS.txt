@@ -1,0 +1,3 @@
+# Official SHA-256 Checksums — Illusionist PRO v1.3 (Phantom Road Studio)
+5364515a6732e4cd89900a66f089e030bf1e4f36114d7e38f9f555b2b362a19e  downloads/Illusionist_PRO_v1.3.apk
+051f7229a326580d6b9598a9d09b678c61f056fd0227bb90158613aa5822ede8  downloads/Illusionist_PRO_v1.3_Windows.zip
