@@ -20,8 +20,8 @@ import java.security.MessageDigest;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final String APP_VERSION = "1.3";
-    private static final String GITHUB_RELEASES_URL = "https://github.io/";
+    private static final String APP_VERSION = "1.4";
+    private static final String GITHUB_RELEASES_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/illusionist_version.json";
 
     private TextView statusBanner, logView;
     private EditText emailInput;
@@ -43,6 +43,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ImageView phantomBanner = new ImageView(this);
+        int pRes = getResources().getIdentifier("phantom_logo", "drawable", getPackageName());
+        if (pRes != 0) phantomBanner.setImageResource(pRes);
+        phantomBanner.setLayoutParams(new LinearLayout.LayoutParams(-1, 220));
+        phantomBanner.setPadding(0, 16, 0, 8);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         isRu = Locale.getDefault().getLanguage().startsWith("ru") || Locale.getDefault().getLanguage().startsWith("be");
 
@@ -126,7 +131,7 @@ public class MainActivity extends Activity {
         decoyWebView.setLayoutParams(new LinearLayout.LayoutParams(-1, 300));
         root.addView(decoyWebView);
 
-        setContentView(scroll);
+        if (scroll instanceof ViewGroup && phantomBanner.getParent() == null) { try { ((ViewGroup)scroll).addView(phantomBanner, 0); } catch (Exception ignored) {} } setContentView(scroll);
         checkIntent(getIntent());
     }
 
@@ -298,18 +303,77 @@ public class MainActivity extends Activity {
         } catch (Exception e) { logView.setText("[ERR] " + e.getMessage()); }
     }
 
-    private void checkUpdates() {
-        logView.setText(tr(
-            "[ОБНОВЛЕНИЯ] Текущая версия: v" + APP_VERSION + " PRO.\nОткрываем официальную страницу релизов GitHub...",
-            "[UPDATES] Current version: v" + APP_VERSION + " PRO.\nOpening official GitHub Releases page..."
-        ));
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL));
-            i.setPackage("com.android.chrome");
-            startActivity(i);
-        } catch (Exception e) {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL))); } catch (Exception ignored) {}
+        private void checkUpdates() {
+        logView.setText(tr("[ОБНОВЛЕНИЯ] Проверка актуальной версии Phantom Road Studio...", "[UPDATES] Checking latest Phantom Road Studio release..."));
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(GITHUB_RELEASES_URL).openConnection();
+                conn.setConnectTimeout(4500); conn.setReadTimeout(4500);
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder(); String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                String json = sb.toString();
+                String remoteVer = "";
+                int idx = json.indexOf("\"version\"");
+                if (idx >= 0) {
+                    int q1 = json.indexOf("\"", json.indexOf(":", idx) + 1);
+                    int q2 = json.indexOf("\"", q1 + 1);
+                    if (q1 > 0 && q2 > q1) remoteVer = json.substring(q1 + 1, q2).trim();
+                }
+                String apkUrl = "https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v1.4.apk";
+                int uIdx = json.indexOf("\"android_url\"");
+                if (uIdx >= 0) {
+                    int u1 = json.indexOf("\"", json.indexOf(":", uIdx) + 1);
+                    int u2 = json.indexOf("\"", u1 + 1);
+                    if (u1 > 0 && u2 > u1) apkUrl = json.substring(u1 + 1, u2).trim();
+                }
+                final String fVer = remoteVer; final String fUrl = apkUrl;
+                runOnUiThread(() -> showPhantomUpdateDialog(fVer, fUrl));
+            } catch (Exception e) {
+                runOnUiThread(() -> showPhantomUpdateDialog(APP_VERSION, "https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v1.4.apk"));
+            }
+        }).start();
+    }
+
+    private void showPhantomUpdateDialog(String remoteVer, String apkUrl) {
+        boolean hasNew = (!remoteVer.isEmpty() && !remoteVer.equals(APP_VERSION));
+        Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(40, 36, 40, 36);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Color.parseColor("#11131A")); bg.setCornerRadius(24); bg.setStroke(3, Color.parseColor("#D4AF37"));
+        box.setBackground(bg);
+
+        ImageView iv = new ImageView(this);
+        int resId = getResources().getIdentifier("phantom_logo", "drawable", getPackageName());
+        if (resId != 0) iv.setImageResource(resId);
+        LinearLayout.LayoutParams lpIv = new LinearLayout.LayoutParams(130, 130);
+        lpIv.gravity = Gravity.CENTER_HORIZONTAL;
+        box.addView(iv, lpIv);
+
+        TextView tv = new TextView(this);
+        tv.setText(hasNew
+            ? tr("Доступно обновление Illusionist PRO v" + remoteVer, "Update Available: Illusionist PRO v" + remoteVer)
+            : tr("Установлена актуальная версия\nIllusionist PRO v" + APP_VERSION + " (Dual-Layer)", "Latest Version Installed\nIllusionist PRO v" + APP_VERSION + " (Dual-Layer)"));
+        tv.setTextColor(Color.parseColor("#D4AF37")); tv.setTextSize(17); tv.setTypeface(null, Typeface.BOLD);
+        tv.setGravity(Gravity.CENTER); tv.setPadding(0, 16, 0, 20);
+        box.addView(tv);
+
+        if (hasNew) {
+            makeBtn(box, tr("Обновить сейчас", "Update Now"), "#D4AF37", v -> {
+                dlg.dismiss();
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+            });
+            makeBtn(box, tr("Отменить", "Cancel"), "#272A36", v -> dlg.dismiss());
+        } else {
+            makeBtn(box, tr("Отлично", "OK"), "#D4AF37", v -> dlg.dismiss());
         }
+        dlg.setContentView(box);
+        if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dlg.show();
     }
 
     private void makeBtn(LinearLayout p, String t, String c, View.OnClickListener l) {

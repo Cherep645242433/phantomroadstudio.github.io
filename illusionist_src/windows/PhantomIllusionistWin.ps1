@@ -1,4 +1,14 @@
 ﻿Add-Type -AssemblyName System.Windows.Forms
+$verUrl = "https://cherep645242433." + "github.io/" + "phantomroadstudio.github.io/illusionist_version.json"
+try {
+    $r = Invoke-RestMethod -Uri $verUrl -TimeoutSec 3
+    if ($r.version -and $r.version -ne "1.4") {
+        if ([System.Windows.Forms.MessageBox]::Show("Доступно обновление Illusionist PRO v$($r.version)!`nСкачать сейчас?", "Phantom Road Studio", "YesNo", "Information") -eq "Yes") {
+            Start-Process $r.win_url
+        }
+    }
+} catch {}
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $cfgPath = "$PSScriptRoot\vault.json"
@@ -85,14 +95,14 @@ function Show-IllusionTrap {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Illusionist PRO v1.3 — Windows Zero-Trust Shield (Phantom Road Studio)"
+$form.Text = "Illusionist PRO v1.4 — Windows Zero-Trust Shield (Phantom Road Studio)"
 $form.Size = New-Object System.Drawing.Size(540, 445)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(18, 22, 31)
 $form.ForeColor = [System.Drawing.Color]::White
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "ILLUSIONIST PRO v1.3 (WINDOWS)"
+$title.Text = "ILLUSIONIST PRO v1.4 (WINDOWS)"
 $title.Font = New-Object System.Drawing.Font("Segoe UI", 15, [System.Drawing.FontStyle]::Bold)
 $title.ForeColor = [System.Drawing.Color]::FromArgb(255, 209, 102)
 $title.Location = New-Object System.Drawing.Point(20, 15)
@@ -164,7 +174,7 @@ $logBox.ForeColor = [System.Drawing.Color]::FromArgb(237, 242, 244)
 $logBox.Font = New-Object System.Drawing.Font("Consolas", 9.5)
 $logBox.Location = New-Object System.Drawing.Point(20, 268)
 $logBox.Size = New-Object System.Drawing.Size(485, 120)
-$logBox.Text = T "[ZERO-TRUST v1.3] Политики активны: очистка буфера обмена, тормоз перебора, Punycode-фильтр и ловушка 3-х попыток." "[ZERO-TRUST v1.3] Policies active: clipboard wipe, brute-force tarpit, Punycode filter & 3-strike trap."
+$logBox.Text = T "[ZERO-TRUST v1.4] Политики активны: очистка буфера обмена, тормоз перебора, Punycode-фильтр и ловушка 3-х попыток." "[ZERO-TRUST v1.4] Policies active: clipboard wipe, brute-force tarpit, Punycode filter & 3-strike trap."
 $form.Controls.Add($logBox)
 
 $btnWipe.Add_Click({
@@ -242,7 +252,7 @@ $logBox.Location = New-Object System.Drawing.Point(20, 300)
 $form.Size = New-Object System.Drawing.Size(540, 475)
 
 function Check-GitHubUpdate([bool]$silent) {
-    $curVer = "1.3"
+    $curVer = "1.4"
     try {
         $rel = Invoke-RestMethod -Uri "https://github.io/illusionist_version.json" -TimeoutSec 5 -ErrorAction Stop
         $latest = ($rel.version).Trim()
