@@ -1,7 +1,1 @@
-{
-  "version": "1.4",
-  "android_url": "https://github.io/downloads/Illusionist_PRO_v1.4.apk",
-  "win_url": "https://github.io/downloads/Illusionist_PRO_v1.4_Windows.zip",
-  "ios_url": "https://github.io/illusionist_ios.html",
-  "changelog": "v1.4: Universal Samsung/Android build (v2+v3, uncompressed arsc), Phantom Shield Icon, Dual-Layer Honeypot, Black-Gold Update Dialog, iOS PWA"
-}
+{"version":"1.4","android_url":"https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v1.4.apk","win_url":"https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v1.4_Windows.zip","ios_url":"https://cherep645242433.github.io/phantomroadstudio.github.io/illusionist_ios.html","changelog":"v1.4: Universal Samsung/Android build, Phantom Icon, Dual-Layer Honeypot, iOS PWA"}
