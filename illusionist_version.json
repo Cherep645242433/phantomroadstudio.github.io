@@ -1,6 +1,7 @@
 {
-  "version": "1.3",
-  "android_url": "https://github.io/downloads/Illusionist_PRO_v1.3.apk",
-  "win_url": "https://github.io/downloads/Illusionist_PRO_v1.3_Windows.zip",
-  "changelog": "Zero-Trust policies, Cold Quarantine, Clipboard Wipe, 3-Strike Trap, RU/EN"
+  "version": "1.4",
+  "android_url": "https://github.io/downloads/Illusionist_PRO_v1.4.apk",
+  "win_url": "https://github.io/downloads/Illusionist_PRO_v1.4_Windows.zip",
+  "ios_url": "https://github.io/illusionist_ios.html",
+  "changelog": "v1.4: Universal Samsung/Android build (v2+v3, uncompressed arsc), Phantom Shield Icon, Dual-Layer Honeypot, Black-Gold Update Dialog, iOS PWA"
 }
