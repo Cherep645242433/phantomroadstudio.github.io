@@ -253,7 +253,14 @@ public class MainActivity extends Activity {
         b.setCancelable(false);
         b.setPositiveButton(tr("ВЕРНУТЬСЯ В ПАНЕЛЬ ХОЗЯИНА", "RETURN TO OWNER PANEL"), (d, w) -> d.dismiss());
         AlertDialog dlg = b.create();
-        dlg.show();
+                dlg.show();
+        if (dlg.getWindow() != null) {
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+            lp.copyFrom(dlg.getWindow().getAttributes());
+            lp.width = (int)(getResources().getDisplayMetrics().widthPixels * 0.90f);
+            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            dlg.getWindow().setAttributes(lp);
+        }
         TextView msg = dlg.findViewById(android.R.id.message);
         if (msg != null) { msg.setTypeface(Typeface.MONOSPACE, Typeface.BOLD); msg.setTextSize(12.5f); }
     }
@@ -373,7 +380,14 @@ public class MainActivity extends Activity {
         }
         dlg.setContentView(box);
         if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        dlg.show();
+                dlg.show();
+        if (dlg.getWindow() != null) {
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+            lp.copyFrom(dlg.getWindow().getAttributes());
+            lp.width = (int)(getResources().getDisplayMetrics().widthPixels * 0.90f);
+            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            dlg.getWindow().setAttributes(lp);
+        }
     }
 
     private void makeBtn(LinearLayout p, String t, String c, View.OnClickListener l) {
