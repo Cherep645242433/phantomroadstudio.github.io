@@ -76,8 +76,8 @@ public class MainActivity extends Activity {
 
         statusBanner = new TextView(this);
         statusBanner.setText(tr(
-            "ЩИТ ИЛЛЮЗИОНИСТА v1.3 АКТИВЕН\nПолитики Zero-Trust и карантин включены",
-            "ILLUSIONIST SHIELD v1.3 ACTIVE\nZero-Trust policies & cold quarantine enabled"
+            "ЩИТ ИЛЛЮЗИОНИСТА v1.4 АКТИВЕН\nПолитики Zero-Trust и карантин включены",
+            "ILLUSIONIST SHIELD v1.4 ACTIVE\nZero-Trust policies & cold quarantine enabled"
         ));
         statusBanner.setTextColor(Color.parseColor("#06D6A0"));
         statusBanner.setBackgroundColor(Color.parseColor("#161B24"));
@@ -112,8 +112,8 @@ public class MainActivity extends Activity {
         logView.setPadding(24, 24, 24, 24);
         logView.setTextSize(13f);
         logView.setText(tr(
-            "Политики v1.3 активны: автоочистка буфера обмена, тормоз перебора, Punycode-фильтр и ловушка 3-х попыток.",
-            "v1.3 policies active: clipboard wipe, brute-force tarpit, Punycode filter & 3-strike illusion trap."
+            "Политики v1.4 активны: автоочистка буфера обмена, тормоз перебора, Punycode-фильтр и ловушка 3-х попыток.",
+            "v1.4 policies active: clipboard wipe, brute-force tarpit, Punycode filter & 3-strike illusion trap."
         ));
         LinearLayout.LayoutParams logLp = new LinearLayout.LayoutParams(-1, -2);
         logLp.setMargins(0, 16, 0, 16);
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         ws.setSaveFormData(false);
         ws.setAllowFileAccess(false);
         ws.setDomStorageEnabled(false);
-        CookieManager.getInstance().setAcceptCookie(false);
+        android.webkit.CookieManager.getInstance().setAcceptCookie(false);
         decoyWebView.setWebViewClient(new WebViewClient());
         decoyWebView.setLayoutParams(new LinearLayout.LayoutParams(-1, 300));
         root.addView(decoyWebView);
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
     }
 
     private void illusion(String url) {
-        CookieManager.getInstance().removeAllCookies(null);
+        android.webkit.CookieManager.getInstance().removeAllCookies(null);
         decoyWebView.clearCache(true);
         decoyWebView.clearHistory();
         decoyWebView.loadUrl("about:blank");
