@@ -27,8 +27,8 @@ import java.util.*;
 public class MainActivity extends Activity {
     private static final String APP_VERSION = "2.3";
     private static final String SALT = "::PRS_FORTRESS_SALT_2027";
-    private static final String GITHUB_RELEASES_URL = "https://github.io";
-    private static final String DEFAULT_APK_URL = "https://github.io";
+    private static final String GITHUB_RELEASES_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/illusionist_version.json";
+    private static final String DEFAULT_APK_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v2.3.apk";
 
     private TextView statusBanner, logView;
     private EditText emailInput;
