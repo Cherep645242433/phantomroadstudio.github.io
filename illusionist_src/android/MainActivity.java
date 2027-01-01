@@ -1,4 +1,4 @@
-﻿package com.phantomroad.illusionist;
+package com.phantomroad.illusionist;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.animation.ObjectAnimator;
