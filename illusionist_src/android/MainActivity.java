@@ -25,10 +25,10 @@ import java.security.MessageDigest;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final String APP_VERSION = "2.3";
+    private static final String APP_VERSION = "2.4";
     private static final String SALT = "::PRS_FORTRESS_SALT_2027";
     private static final String GITHUB_RELEASES_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/illusionist_version.json";
-    private static final String DEFAULT_APK_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v2.3.apk";
+    private static final String DEFAULT_APK_URL = "https://cherep645242433.github.io/phantomroadstudio.github.io/downloads/Illusionist_PRO_v2.4.apk";
 
     private TextView statusBanner, logView;
     private EditText emailInput;
@@ -167,6 +167,30 @@ public class MainActivity extends Activity {
 
         setContentView(scroll);
         checkIntent(getIntent());
+    }
+
+        @Override
+    protected void onResume() {
+        super.onResume();
+        try {
+            ClipboardManager cb = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cb != null && cb.hasPrimaryClip() && cb.getPrimaryClip().getItemCount() > 0) {
+                CharSequence cs = cb.getPrimaryClip().getItemAt(0).getText();
+                if (cs != null) {
+                    String clip = cs.toString().toLowerCase(Locale.ROOT);
+                    if (!clip.contains("ошибка взлома") && !clip.contains("poison blade")) {
+                        boolean bad = clip.startsWith("http://");
+                        for (String m : PHISHING_MARKERS) if (clip.contains(m)) bad = true;
+                        if (bad) {
+                            poisonBladeCut();
+                            statusBanner.setText("АВТО-ЩИТ v2.4: УГРОЗА В БУФЕРЕ СРЕЗАНА -> ОШИБКА ВЗЛОМА!");
+                            statusBanner.setTextColor(Color.parseColor("#39FF14"));
+                            showIllusionTrap(cs.toString());
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); checkIntent(i); }
@@ -312,7 +336,12 @@ public class MainActivity extends Activity {
         errBanner.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         errBanner.setGravity(Gravity.CENTER);
         errBanner.setPadding(16, 18, 16, 18);
-        card.addView(errBanner);
+                card.addView(errBanner);
+        ObjectAnimator blink = ObjectAnimator.ofFloat(errBanner, "alpha", 1.0f, 0.35f);
+        blink.setDuration(420);
+        blink.setRepeatCount(ValueAnimator.INFINITE);
+        blink.setRepeatMode(ValueAnimator.REVERSE);
+        blink.start();
 
         // Неоновая полоса модуля «Ядовитое лезвие»
         TextView bladeStrip = new TextView(this);
