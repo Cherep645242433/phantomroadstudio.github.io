@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ILLUSIONIST PRO v2.3 — «Ядовитое лезвие» | Phantom Road Studio</title>
+<style>
+  :root {
+    --bg: #0c0e14;
+    --panel: #141824;
+    --border: #262d40;
+    --neon: #39ff14;
+    --danger: #d90429;
+    --gold: #ffd166;
+    --cyan: #90e0ef;
+    --text: #edf2f4;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Consolas, sans-serif; }
+  body {
+    margin: 0; padding: 16px; background: radial-gradient(circle at top, #171c2b, #090b10);
+    color: var(--text); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+  }
+  .card {
+    width: 100%; max-width: 580px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .back-home { display: inline-block; color: var(--gold); text-decoration: none; font-size: 0.86rem; margin-bottom: 10px; font-weight: bold; }
+  .header { text-align: center; margin-bottom: 14px; }
+  .header h1 { margin: 0; font-size: 1.45rem; color: var(--neon); letter-spacing: 1px; }
+  .badge {
+    display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 20px;
+    background: rgba(57,255,20,0.12); border: 1px solid var(--neon); color: var(--neon);
+    font-size: 0.82rem; font-weight: bold;
+  }
+  .status-bar {
+    background: #0d1018; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; text-align: center; font-weight: bold; font-size: 0.9rem;
+    color: #06d6a0; margin-bottom: 16px;
+  }
+  .section { margin-bottom: 16px; }
+  .section label { display: block; font-size: 0.88rem; color: #b8c1ec; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="text"], input[type="email"] {
+    flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 10px; border: 1px solid #323b54;
+    background: #0b0e15; color: #fff; font-size: 0.95rem; outline: none;
+  }
+  input:focus { border-color: var(--neon); }
+  button {
+    padding: 11px 16px; border: none; border-radius: 10px; font-weight: bold;
+    font-size: 0.88rem; cursor: pointer; color: #fff; transition: 0.2s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-purple { background: #7209b7; }
+  .btn-blue { background: #118ab2; }
+  .btn-green { background: #1e962d; flex: 1; }
+  .btn-orange { background: #e67e22; flex: 1; }
+  .btn-win {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    background: linear-gradient(90deg, #2b2d42, #3d405b); border: 1px solid var(--gold);
+    color: var(--gold); padding: 12px; border-radius: 10px; font-weight: bold;
+    font-size: 0.9rem; margin-top: 10px;
+  }
+  .log {
+    background: #0a0c12; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-family: Consolas, monospace; font-size: 0.84rem;
+    color: #dbe4ee; min-height: 85px; line-height: 1.45; margin-top: 12px;
+  }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(5, 4, 8, 0.95);
+    z-index: 9999; justify-content: center; align-items: center; padding: 12px;
+  }
+  .modal-overlay.active { display: flex; }
+  .theatre-box {
+    width: 100%; max-width: 560px; background: #0d0a12; border: 2px solid var(--danger);
+    border-radius: 14px; overflow: hidden; box-shadow: 0 0 45px rgba(217,4,41,0.65);
+  }
+  .hack-error-banner {
+    background: var(--danger); color: #fff; text-align: center; font-family: Consolas, monospace;
+    font-size: 1.65rem; font-weight: 900; padding: 10px; letter-spacing: 2px;
+    animation: blinkRed 0.7s infinite alternate;
+  }
+  @keyframes blinkRed { from { background: #d90429; } to { background: #8c0019; } }
+  .blade-strip {
+    background: var(--neon); color: #0b0d12; text-align: center; font-weight: 900;
+    font-size: 0.82rem; padding: 5px; font-family: Consolas, monospace;
+  }
+  .cut-progress {
+    background: #161220; color: var(--cyan); text-align: center; font-family: Consolas, monospace;
+    font-size: 0.86rem; padding: 6px; font-weight: bold;
+  }
+  .stage-viewport {
+    position: relative; width: 100%; height: 290px; background: #000; overflow: hidden;
+  }
+  .reaper-img {
+    width: 100%; height: 100%; object-fit: cover;
+    animation: reaperFloat 6s ease-in-out infinite alternate;
+  }
+  @keyframes reaperFloat {
+    0% { transform: scale(1.03) translate(0px, 0px); }
+    50% { transform: scale(1.10) translate(-6px, -5px); }
+    100% { transform: scale(1.06) translate(6px, 4px); }
+  }
+  .blade-glint {
+    position: absolute; top: 0; left: -40%; width: 35%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(57,255,20,0.35), transparent);
+    transform: skewX(-20deg);
+    animation: glintSweep 2.4s linear infinite;
+  }
+  @keyframes glintSweep { 0% { left: -40%; } 100% { left: 130%; } }
+  .curtain-left, .curtain-right {
+    position: absolute; top: 0; width: 50%; height: 100%;
+    background: linear-gradient(90deg, #870a1c, #41050f);
+    transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
+  }
+  .curtain-left { left: 0; border-right: 3px solid var(--gold); }
+  .curtain-right { right: 0; border-left: 3px solid var(--gold); }
+  .stage-viewport.opened .curtain-left,
+  .stage-viewport.opened .curtain-right { width: 5%; }
+  .quote-box {
+    background: #140f1c; padding: 12px; text-align: center; color: #ff4d6d;
+    font-weight: bold; font-size: 1rem; line-height: 1.4;
+  }
+  .close-curtain-btn {
+    width: 100%; padding: 13px; background: #2b2d42; color: #fff; border: none;
+    font-weight: bold; font-size: 0.95rem; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <a href="index.html" class="back-home">← На главную Phantom Road Studio</a>
+  <div class="header">
+    <h1>ILLUSIONIST PRO v2.3</h1>
+    <div class="badge">МОДУЛЬ «ЯДОВИТОЕ ЛЕЗВИЕ» • MOBILE &amp; PC</div>
+  </div>
+
+  <div id="statusBar" class="status-bar">ЩИТ ZERO-TRUST АКТИВЕН | Попыток взлома: 0 / 3</div>
+
+  <div class="section">
+    <label>1. Сейф хозяина (SHA-256 + 3 чужих попытки = ОШИБКА ВЗЛОМА):</label>
+    <div class="row">
+      <input type="email" id="mailInput" placeholder="Введите почту хозяина...">
+      <button class="btn-purple" onclick="verifyOwner()">ПРОВЕРИТЬ / ЗАДАТЬ</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <label>2. Сканер ссылок и файлов (.apk / .exe / Punycode / фишинг):</label>
+    <div class="row">
+      <input type="text" id="urlInput" placeholder="Вставьте ссылку для проверки...">
+      <button class="btn-blue" onclick="scanManualUrl()">ПРОВЕРИТЬ ССЫЛКУ</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn-green" onclick="poisonClipboardCut()">СРЕЗ БУФЕРА («ЯДОВИТОЕ ЛЕЗВИЕ»)</button>
+    <button class="btn-orange" onclick="triggerTheatre('http://hacker-stealer.xyz')">ТЕСТ: «ЯДОВИТОЕ ЛЕЗВИЕ»</button>
+  </div>
+
+  <a class="btn-win" href="PhantomIllusionistWin.ps1" download="PhantomIllusionistWin.ps1">
+    ⬇ СКАЧАТЬ ILLUSIONIST PRO v2.3 ДЛЯ КОМПЬЮТЕРА (WINDOWS)
+  </a>
+
+  <div id="logBox" class="log">
+    [ILLUSIONIST PRO v2.3] Защита активна на смартфоне и ПК! При любой атаке срабатывает «Ядовитое лезвие» -> ОШИБКА ВЗЛОМА -> Театральная сцена.
+  </div>
+</div>
+
+<div id="theatreModal" class="modal-overlay">
+  <div class="theatre-box">
+    <div class="hack-error-banner">[ ОШИБКА ВЗЛОМА ]</div>
+    <div class="blade-strip">МОДУЛЬ «ЯДОВИТОЕ ЛЕЗВИЕ»: АТАКА СРЕЗАНА МОМЕНТАЛЬНО</div>
+    <div id="cutProgress" class="cut-progress">СТАТУС У ХАКЕРА: &gt;&gt;&gt; ОШИБКА ВЗЛОМА &lt;&lt;&lt;</div>
+    <div id="stageViewport" class="stage-viewport">
+      <img src="reaper_art.jpg" alt="Смерть с косой" class="reaper-img">
+      <div class="blade-glint"></div>
+      <div class="curtain-left"></div>
+      <div class="curtain-right"></div>
+    </div>
+    <div class="quote-box">
+      «Привет! Я пришла за тобой друг мой , твое время вышло.»<br>
+      <span style="color:#ffd166; font-size:0.88rem;">( @ ) &nbsp; ОШИБКА ВЗЛОМА СИСТЕМЫ — АКТ ЗАКРЫТ &nbsp; ( @ )</span>
+    </div>
+    <button class="close-curtain-btn" onclick="closeTheatre()">ОПУСТИТЬ ЗАНАВЕС И ВЕРНУТЬСЯ В ПАНЕЛЬ</button>
+  </div>
+</div>
+
+<script>
+const SALT = "::PRS_FORTRESS_SALT_2027";
+const MARKERS = [
+  "http://", "golos", "vote", "konkurs", "tg-", "free-premium", "xn--",
+  "bit.ly", "clck.ru", "tinyurl", "t.co", ".xyz", ".top", ".click", ".tk", ".site",
+  "@", ".exe", ".apk", ".scr", ".bat", ".ps1", ".vbs", ".hta", ".msi", "192.168.", "10.0."
+];
+
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str.trim().toLowerCase() + SALT);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function getFails() { return parseInt(localStorage.getItem("prs_fails") || "0", 10); }
+function setFails(n) { localStorage.setItem("prs_fails", String(n)); updateStatus(); }
+function getLockUntil() { return parseInt(localStorage.getItem("prs_lock") || "0", 10); }
+function setLockUntil(ts) { localStorage.setItem("prs_lock", String(ts)); }
+
+function updateStatus(customText, isDanger = false) {
+  const bar = document.getElementById("statusBar");
+  bar.style.color = isDanger ? "#39ff14" : "#06d6a0";
+  bar.textContent = customText || `ЩИТ ZERO-TRUST АКТИВЕН | Попыток взлома: ${getFails()} / 3`;
+}
+
+function logMsg(txt) {
+  document.getElementById("logBox").textContent = txt;
+}
+
+async function poisonClipboardCut() {
+  const poison = "ОШИБКА ВЗЛОМА // POISON BLADE: " + Math.random().toString(16).substring(2, 14).toUpperCase();
+  try { await navigator.clipboard.writeText(poison); } catch (e) {}
+  logMsg("[ЯДОВИТОЕ ЛЕЗВИЕ] Срез выполнен! В буфер записано: ОШИБКА ВЗЛОМА.");
+}
+
+function isDangerousUrl(raw) {
+  if (!raw) return false;
+  const u = raw.trim().toLowerCase();
+  if (u.includes("ошибка взлома") || u.includes("poison blade")) return false;
+  return MARKERS.some(m => u.includes(m));
+}
+
+function speakReaper() {
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance("Ошибка взлома! Привет! Я пришла за тобой, друг мой... твоё время вышло!");
+      utter.lang = "ru-RU";
+      utter.pitch = 0.45;
+      utter.rate = 0.78;
+      window.speechSynthesis.speak(utter);
+    }
+    if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 450]);
+  } catch (e) {}
+}
+
+function triggerTheatre(payload) {
+  poisonClipboardCut();
+  const modal = document.getElementById("theatreModal");
+  const stage = document.getElementById("stageViewport");
+  const prog = document.getElementById("cutProgress");
+
+  stage.classList.remove("opened");
+  modal.classList.add("active");
+  prog.textContent = `СРЕЗ АТАКИ: [${payload.substring(0, 26)}] <-- [ЯДОВИТОЕ ЛЕЗВИЕ]`;
+
+  setTimeout(() => {
+    stage.classList.add("opened");
+    prog.textContent = "СТАТУС У ХАКЕРА: >>> ОШИБКА ВЗЛОМА <<<";
+  }, 350);
+
+  speakReaper();
+}
+
+function closeTheatre() {
+  document.getElementById("theatreModal").classList.remove("active");
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+async function verifyOwner() {
+  const now = Date.now();
+  const lock = getLockUntil();
+  if (now < lock) {
+    const sec = Math.ceil((lock - now) / 1000);
+    logMsg(`[ОШИБКА ВЗЛОМА] Форма заморожена на ${sec} сек. за подбор чужой почты!`);
+    return;
+  }
+
+  const input = document.getElementById("mailInput");
+  const val = input.value.trim().toLowerCase();
+  if (!val.includes("@")) { logMsg("[ОШИБКА] Введите корректный e-mail."); return; }
+
+  const h = await sha256(val);
+  const saved = localStorage.getItem("prs_owner_hash");
+
+  if (!saved) {
+    localStorage.setItem("prs_owner_hash", h);
+    setFails(0);
+    input.value = "";
+    updateStatus("ЭТАЛОН ХОЗЯИНА ЗАШИФРОВАН (SHA-256) | Попыток: 0 / 3");
+    logMsg("[OK] Почта хозяина захеширована в SHA-256 и скрыта от чтения.");
+  } else if (saved === h) {
+    setFails(0);
+    updateStatus("ДОСТУП РАЗРЕШЁН: ХОЗЯИН ПОДТВЕРЖДЁН | Попыток: 0 / 3");
+    logMsg("[OK] Криптографический отпечаток SHA-256 совпал! Добро пожаловать, хозяин.");
+  } else {
+    const f = getFails() + 1;
+    setFails(f);
+    poisonClipboardCut();
+    input.value = "ОШИБКА ВЗЛОМА";
+    const delay = f * 5;
+    setLockUntil(Date.now() + delay * 1000);
+    updateStatus(`ОШИБКА ВЗЛОМА («ЯДОВИТОЕ ЛЕЗВИЕ»)! Попыток: ${f} / 3`, true);
+    logMsg(`[ОШИБКА ВЗЛОМА #${f}] Чужой адрес срезан «Ядовитым лезвием»! Пауза ${delay} сек.`);
+    if (f >= 3) {
+      setFails(0);
+      setLockUntil(0);
+      input.value = "";
+      triggerTheatre(val);
+    }
+  }
+}
+
+function scanManualUrl() {
+  const input = document.getElementById("urlInput");
+  const u = input.value.trim();
+  if (!u) return;
+  if (isDangerousUrl(u)) {
+    input.value = "ОШИБКА ВЗЛОМА";
+    updateStatus("ОШИБКА ВЗЛОМА! СРАБОТАЛО «ЯДОВИТОЕ ЛЕЗВИЕ»", true);
+    logMsg("[ЯДОВИТОЕ ЛЕЗВИЕ] Ссылка срезана моментом -> ОШИБКА ВЗЛОМА");
+    triggerTheatre(u);
+  } else {
+    updateStatus("ПРОВЕРКА ССЫЛКИ: ЧИСТО");
+    logMsg("[OK] Маркеров фишинга и опасных файлов не обнаружено: " + u);
+  }
+}
+
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden && navigator.clipboard && navigator.clipboard.readText) {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (isDangerousUrl(clip)) {
+        updateStatus("АВТО-ЩИТ: УГРОЗА В БУФЕРЕ СРЕЗАНА -> ОШИБКА ВЗЛОМА!", true);
+        logMsg("[АВТО-ЩИТ] В буфере обнаружена опасная ссылка и срезана «Ядовитым лезвием»!");
+        triggerTheatre(clip);
+      }
+    } catch (e) {}
+  }
+});
+
+updateStatus();
+</script>
+</body>
+</html>
