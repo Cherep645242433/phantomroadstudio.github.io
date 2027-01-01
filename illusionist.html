@@ -159,6 +159,7 @@
     <button class="btn-orange" onclick="triggerTheatre('http://hacker-stealer.xyz')">ТЕСТ: «ЯДОВИТОЕ ЛЕЗВИЕ»</button>
   </div>
 
+  <button class="btn-win" style="background:linear-gradient(90deg,#006d77,#118ab2); border-color:#39ff14; color:#fff; margin-top:10px; width:100%;" onclick="oneClickSelfUpdate()">🔄 ОБНОВИТЬ ПРИЛОЖЕНИЕ В 1 КЛИК (БЕЗ GBOX)</button>
   <a class="btn-win" href="PhantomIllusionistWin.ps1" download="PhantomIllusionistWin.ps1">
     ⬇ СКАЧАТЬ ILLUSIONIST PRO v2.3 ДЛЯ КОМПЬЮТЕРА (WINDOWS)
   </a>
@@ -202,7 +203,25 @@ async function sha256(str) {
 }
 
 function getFails() { return parseInt(localStorage.getItem("prs_fails") || "0", 10); }
-function setFails(n) { localStorage.setItem("prs_fails", String(n)); updateStatus(); }
+function setFails(n) { localStorage.setItem("prs_fails", String(n)); async function oneClickSelfUpdate() {
+  updateStatus("ПРОВЕРКА ОБНОВЛЕНИЙ НА СЕРВЕРЕ...", true);
+  logMsg("[OTA] Очистка старого кэша и загрузка свежей сборки Illusionist PRO...");
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) {}
+  setTimeout(() => {
+    const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
+    window.location.replace(cleanUrl);
+  }, 600);
+}
+updateStatus(); }
 function getLockUntil() { return parseInt(localStorage.getItem("prs_lock") || "0", 10); }
 function setLockUntil(ts) { localStorage.setItem("prs_lock", String(ts)); }
 
@@ -338,7 +357,26 @@ document.addEventListener("visibilitychange", async () => {
   }
 });
 
+async function oneClickSelfUpdate() {
+  updateStatus("ПРОВЕРКА ОБНОВЛЕНИЙ НА СЕРВЕРЕ...", true);
+  logMsg("[OTA] Очистка старого кэша и загрузка свежей сборки Illusionist PRO...");
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) {}
+  setTimeout(() => {
+    const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
+    window.location.replace(cleanUrl);
+  }, 600);
+}
 updateStatus();
 </script>
 </body>
 </html>
+
